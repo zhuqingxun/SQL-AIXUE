@@ -1,0 +1,152 @@
+[
+  {
+    "id": "q001",
+    "title": "查询所有学生基本信息",
+    "description": "查询所有学生的学号、姓名和性别",
+    "difficulty": "easy",
+    "knowledge_points": ["SELECT", "指定列"],
+    "tables": ["student"],
+    "answer_sql": "SELECT sno, sname, ssex FROM student",
+    "order_matters": false
+  },
+  {
+    "id": "q002",
+    "title": "按院系查询学生",
+    "description": "查询计算机科学院系的所有学生信息",
+    "difficulty": "easy",
+    "knowledge_points": ["SELECT", "WHERE"],
+    "tables": ["student"],
+    "answer_sql": "SELECT * FROM student WHERE sdept = '计算机科学'",
+    "order_matters": false
+  },
+  {
+    "id": "q003",
+    "title": "按年龄条件查询",
+    "description": "查询年龄大于 19 岁的学生的姓名和年龄",
+    "difficulty": "easy",
+    "knowledge_points": ["SELECT", "WHERE", "比较运算符"],
+    "tables": ["student"],
+    "answer_sql": "SELECT sname, sage FROM student WHERE sage > 19",
+    "order_matters": false
+  },
+  {
+    "id": "q004",
+    "title": "按性别查询学生",
+    "description": "查询所有女生的学号和姓名",
+    "difficulty": "easy",
+    "knowledge_points": ["SELECT", "WHERE"],
+    "tables": ["student"],
+    "answer_sql": "SELECT sno, sname FROM student WHERE ssex = '女'",
+    "order_matters": false
+  },
+  {
+    "id": "q005",
+    "title": "查询选课记录",
+    "description": "查询选修了课程号为 C001 的学生学号和成绩",
+    "difficulty": "easy",
+    "knowledge_points": ["SELECT", "WHERE"],
+    "tables": ["sc"],
+    "answer_sql": "SELECT sno, grade FROM sc WHERE cno = 'C001'",
+    "order_matters": false
+  },
+  {
+    "id": "q006",
+    "title": "按成绩条件查询",
+    "description": "查询成绩大于等于 80 分的选课记录(学号、课程号和成绩)",
+    "difficulty": "easy",
+    "knowledge_points": ["SELECT", "WHERE", "比较运算符"],
+    "tables": ["sc"],
+    "answer_sql": "SELECT sno, cno, grade FROM sc WHERE grade >= 80",
+    "order_matters": false
+  },
+  {
+    "id": "q007",
+    "title": "多条件查询",
+    "description": "查询计算机科学院系的男生信息",
+    "difficulty": "easy",
+    "knowledge_points": ["SELECT", "WHERE", "AND"],
+    "tables": ["student"],
+    "answer_sql": "SELECT * FROM student WHERE sdept = '计算机科学' AND ssex = '男'",
+    "order_matters": false
+  },
+  {
+    "id": "q008",
+    "title": "按学分查询课程",
+    "description": "查询学分为 4 的课程名称",
+    "difficulty": "easy",
+    "knowledge_points": ["SELECT", "WHERE"],
+    "tables": ["course"],
+    "answer_sql": "SELECT cname FROM course WHERE ccredit = 4",
+    "order_matters": false
+  },
+  {
+    "id": "q009",
+    "title": "查询不及格记录",
+    "description": "查询成绩不及格(低于 60 分)的学生学号和课程号",
+    "difficulty": "easy",
+    "knowledge_points": ["SELECT", "WHERE", "比较运算符"],
+    "tables": ["sc"],
+    "answer_sql": "SELECT sno, cno FROM sc WHERE grade < 60",
+    "order_matters": false
+  },
+  {
+    "id": "q010",
+    "title": "按年龄排序",
+    "description": "查询所有学生信息，按年龄从大到小排序",
+    "difficulty": "medium",
+    "knowledge_points": ["SELECT", "ORDER BY", "DESC"],
+    "tables": ["student"],
+    "answer_sql": "SELECT * FROM student ORDER BY sage DESC",
+    "order_matters": true
+  },
+  {
+    "id": "q011",
+    "title": "模糊查询",
+    "description": "查询姓'李'的学生的所有信息",
+    "difficulty": "medium",
+    "knowledge_points": ["SELECT", "WHERE", "LIKE"],
+    "tables": ["student"],
+    "answer_sql": "SELECT * FROM student WHERE sname LIKE '李%'",
+    "order_matters": false
+  },
+  {
+    "id": "q012",
+    "title": "限制查询行数",
+    "description": "查询年龄最小的 3 名学生的姓名和年龄",
+    "difficulty": "medium",
+    "knowledge_points": ["SELECT", "ORDER BY", "LIMIT"],
+    "tables": ["student"],
+    "answer_sql": "SELECT sname, sage FROM student ORDER BY sage ASC LIMIT 3",
+    "order_matters": true
+  },
+  {
+    "id": "q013",
+    "title": "统计人数",
+    "description": "查询选修了课程的学生总人数(不重复计数)",
+    "difficulty": "medium",
+    "knowledge_points": ["SELECT", "COUNT", "DISTINCT"],
+    "tables": ["sc"],
+    "answer_sql": "SELECT COUNT(DISTINCT sno) FROM sc",
+    "order_matters": false
+  },
+  {
+    "id": "q014",
+    "title": "分组统计平均成绩",
+    "description": "查询各课程的课程号和平均成绩",
+    "difficulty": "medium",
+    "knowledge_points": ["SELECT", "GROUP BY", "AVG"],
+    "tables": ["sc"],
+    "answer_sql": "SELECT cno, AVG(grade) FROM sc GROUP BY cno",
+    "order_matters": false
+  },
+  {
+    "id": "q015",
+    "title": "分组过滤",
+    "description": "查询平均成绩大于 80 分的课程号和平均成绩",
+    "difficulty": "medium",
+    "knowledge_points": ["SELECT", "GROUP BY", "AVG", "HAVING"],
+    "tables": ["sc"],
+    "answer_sql": "SELECT cno, AVG(grade) FROM sc GROUP BY cno HAVING AVG(grade) > 80",
+    "order_matters": false
+  }
+]

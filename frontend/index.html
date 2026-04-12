@@ -3,30 +3,193 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SQL-AIXUE - SQL 交互练习平台</title>
+    <title>SQL AI 爱做题 - SQL 交互练习平台</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="stylesheet" href="css/fonts.css">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-    <!-- 标题区 -->
+    <nav id="topnav" style="display:none">
+        <div class="nav-brand">SQL AI 爱做题</div>
+        <div class="nav-links" id="nav-links"></div>
+        <div class="nav-user">
+            <span id="nav-user-label"></span>
+            <button id="nav-logout-btn" class="btn btn-secondary btn-sm">退出</button>
+        </div>
+    </nav>
+
     <header id="header">
-        <h1>SQL-AIXUE</h1>
+        <h1>SQL AI 爱做题</h1>
         <p class="subtitle">SQL 交互练习平台 - 在真实数据库中练习 SQL 查询</p>
     </header>
 
     <main>
-        <!-- 开始界面 -->
-        <section id="start-screen">
+        <section id="start-screen" data-view="home">
             <div class="start-card">
                 <h2>开始 SQL 练习</h2>
-                <p>系统将随机抽取 5 道题目(3 道简单 + 2 道中等)，每题最多 3 次尝试机会。</p>
+                <p>系统将随机抽取 5 道题目(3 道简单 + 2 道中等),每题最多 3 次尝试机会。</p>
                 <p>答错时 AI 助手会分析你的错误并给出修改建议。</p>
-                <button id="start-btn" class="btn btn-primary">开始练习</button>
+                <div class="home-actions">
+                    <button id="start-btn" class="btn btn-primary">游客练习</button>
+                    <button id="home-login-btn" class="btn btn-primary">登录</button>
+                    <button id="home-register-btn" class="btn btn-secondary">注册</button>
+                </div>
             </div>
         </section>
 
-        <!-- 练习区 -->
-        <section id="practice-screen" style="display:none">
+        <section id="login-screen" data-view="login" style="display:none">
+            <div class="form-card">
+                <h2>登录</h2>
+                <form id="login-form">
+                    <div class="form-row">
+                        <label>学号 / 管理员用户名</label>
+                        <input type="text" id="login-username" required autocomplete="username">
+                    </div>
+                    <div class="form-row">
+                        <label>密码</label>
+                        <input type="password" id="login-password" required autocomplete="current-password">
+                    </div>
+                    <div id="login-error" class="form-error" style="display:none"></div>
+                    <button type="submit" class="btn btn-primary">登录</button>
+                    <button type="button" id="login-back-btn" class="btn btn-secondary">返回</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="register-screen" data-view="register" style="display:none">
+            <div class="form-card">
+                <h2>学生注册</h2>
+                <form id="register-form">
+                    <div class="form-row">
+                        <label>学号</label>
+                        <input type="text" id="register-sno" required>
+                    </div>
+                    <div class="form-row">
+                        <label>姓名</label>
+                        <input type="text" id="register-sname" required>
+                    </div>
+                    <div class="form-row">
+                        <label>班级</label>
+                        <select id="register-class-select" required></select>
+                    </div>
+                    <div class="form-row">
+                        <label>密码(至少 6 位)</label>
+                        <input type="password" id="register-password" required minlength="6" autocomplete="new-password">
+                    </div>
+                    <div id="register-error" class="form-error" style="display:none"></div>
+                    <button type="submit" class="btn btn-primary">注册</button>
+                    <button type="button" id="register-back-btn" class="btn btn-secondary">返回</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="change-password-screen" data-view="change-password" style="display:none">
+            <div class="form-card">
+                <h2>修改密码</h2>
+                <div id="cp-warning" class="form-warning" style="display:none">
+                    首次登录必须修改密码后才能使用系统。
+                </div>
+                <form id="change-password-form">
+                    <div class="form-row">
+                        <label>旧密码</label>
+                        <input type="password" id="cp-old" required autocomplete="current-password">
+                    </div>
+                    <div class="form-row">
+                        <label>新密码(至少 6 位)</label>
+                        <input type="password" id="cp-new" required minlength="6" autocomplete="new-password">
+                    </div>
+                    <div class="form-row">
+                        <label>确认新密码</label>
+                        <input type="password" id="cp-confirm" required minlength="6" autocomplete="new-password">
+                    </div>
+                    <div id="cp-error" class="form-error" style="display:none"></div>
+                    <button type="submit" class="btn btn-primary">提交</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="me-screen" data-view="me" style="display:none">
+            <h2>个人中心</h2>
+            <div class="me-tabs">
+                <button data-me-tab="sessions" class="tab-btn active">历次练习</button>
+                <button data-me-tab="wrong" class="tab-btn">错题本</button>
+                <button data-me-tab="password" class="tab-btn">修改密码</button>
+            </div>
+            <div id="me-tab-sessions" class="me-tab-pane">
+                <div id="me-sessions-list"></div>
+                <div id="me-session-detail" style="display:none"></div>
+            </div>
+            <div id="me-tab-wrong" class="me-tab-pane" style="display:none">
+                <div id="me-wrong-list"></div>
+            </div>
+            <div id="me-tab-password" class="me-tab-pane" style="display:none">
+                <form id="me-change-password-form" class="form-card">
+                    <div class="form-row">
+                        <label>旧密码</label>
+                        <input type="password" id="me-cp-old" required autocomplete="current-password">
+                    </div>
+                    <div class="form-row">
+                        <label>新密码(至少 6 位)</label>
+                        <input type="password" id="me-cp-new" required minlength="6" autocomplete="new-password">
+                    </div>
+                    <div class="form-row">
+                        <label>确认新密码</label>
+                        <input type="password" id="me-cp-confirm" required minlength="6" autocomplete="new-password">
+                    </div>
+                    <div id="me-cp-error" class="form-error" style="display:none"></div>
+                    <button type="submit" class="btn btn-primary">提交</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="admin-classes-screen" data-view="admin-classes" style="display:none">
+            <h2>班级管理</h2>
+            <div class="admin-toolbar">
+                <button id="admin-new-class-btn" class="btn btn-primary">新建班级</button>
+            </div>
+            <div id="admin-classes-list"></div>
+        </section>
+
+        <section id="admin-class-students-screen" data-view="admin-class-students" style="display:none">
+            <div class="admin-header">
+                <button id="admin-back-to-classes" class="btn btn-secondary btn-sm">返回班级列表</button>
+                <h2 id="admin-class-title">班级</h2>
+            </div>
+            <div class="admin-toolbar">
+                <input type="text" id="admin-student-search" placeholder="搜索学号或姓名">
+                <select id="admin-student-sort">
+                    <option value="last_active">最近活跃</option>
+                    <option value="sno">学号</option>
+                    <option value="sname">姓名</option>
+                    <option value="accuracy">正确率</option>
+                    <option value="session_count">练习次数</option>
+                </select>
+                <select id="admin-student-order">
+                    <option value="desc">降序</option>
+                    <option value="asc">升序</option>
+                </select>
+                <button id="admin-refresh-students" class="btn btn-secondary btn-sm">刷新</button>
+                <button id="admin-new-student-btn" class="btn btn-primary btn-sm">新增学生</button>
+                <label class="btn btn-secondary btn-sm">
+                    导入 CSV
+                    <input type="file" id="admin-csv-file" accept=".csv" style="display:none">
+                </label>
+            </div>
+            <div id="admin-students-list"></div>
+        </section>
+
+        <section id="admin-student-detail-screen" data-view="admin-student-detail" style="display:none">
+            <div class="admin-header">
+                <button id="admin-back-to-class" class="btn btn-secondary btn-sm">返回班级</button>
+                <h2 id="admin-student-title">学生详情</h2>
+            </div>
+            <div id="admin-student-detail-body"></div>
+            <h3>练习历史</h3>
+            <div id="admin-student-sessions"></div>
+            <div id="admin-student-session-detail" style="display:none"></div>
+        </section>
+
+        <section id="practice-screen" data-view="practice" style="display:none">
             <div id="question-info">
                 <div class="question-header">
                     <span id="progress">第 1/5 题</span>
@@ -56,8 +219,7 @@
             <button id="next-btn" class="btn btn-primary" style="display:none">下一题</button>
         </section>
 
-        <!-- 总结区 -->
-        <section id="summary-screen" style="display:none">
+        <section id="summary-screen" data-view="summary" style="display:none">
             <h2>练习完成</h2>
             <div id="score"></div>
             <div id="result-list"></div>

@@ -1,5 +1,6 @@
 import asyncmy
 import logging
+from contextlib import asynccontextmanager
 from app.config import settings
 
 logger = logging.getLogger(__name__)
@@ -30,3 +31,16 @@ async def close_pool():
 
 def get_pool():
     return pool
+
+
+@asynccontextmanager
+async def transaction():
+    """显式事务上下文:enter begin,exit commit 或 rollback"""
+    async with pool.acquire() as conn:
+        await conn.begin()
+        try:
+            yield conn
+            await conn.commit()
+        except Exception:
+            await conn.rollback()
+            raise

@@ -1,166 +1,409 @@
-/* 基础样式 */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+/* ============================================
+   SQL AI 爱做题 — Design System (Indigo)
+   ============================================ */
+
+:root {
+    --primary: #6366F1;
+    --primary-dark: #4F46E5;
+    --primary-darker: #4338CA;
+    --primary-light: #E0E7FF;
+    --primary-wash: #EEF2FF;
+    --accent: #EC4899;
+    --accent-light: #FCE7F3;
+    --bg: #F9FAFE;
+    --surface: #FFFFFF;
+    --text: #111827;
+    --text-secondary: #6B7280;
+    --text-muted: #9CA3AF;
+    --border: #E5E7EB;
+    --border-light: #F3F4F6;
+    --success: #10B981;
+    --success-light: #D1FAE5;
+    --success-dark: #065F46;
+    --warning: #F59E0B;
+    --warning-light: #FEF3C7;
+    --warning-dark: #92400E;
+    --error: #EF4444;
+    --error-light: #FEF2F2;
+    --error-dark: #991B1B;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 16px;
+    --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+    --shadow-lg: 0 8px 24px rgba(0,0,0,0.1);
+    --font-sans: 'DM Sans', 'Noto Sans SC', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Consolas', 'Monaco', monospace;
+    --transition: 0.15s ease;
 }
 
+/* ---- Reset ---- */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
 body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-sans);
     line-height: 1.6;
-    color: #333;
-    background: #f5f7fa;
-    padding: 0 20px;
+    color: var(--text);
+    background: var(--bg);
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 main {
     max-width: 900px;
     margin: 0 auto;
-    padding-bottom: 40px;
+    padding: 24px 24px 48px;
 }
 
-/* 标题区 */
+/* ---- Typography ---- */
+h2 { font-weight: 700; letter-spacing: -0.03em; color: var(--text); }
+h3 { font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
+
+/* ============================================
+   Navigation
+   ============================================ */
+#topnav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    max-width: none;
+    margin: 0;
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    height: 56px;
+    background: rgba(255,255,255,0.82);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    box-shadow: none;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+#topnav > * {
+    max-width: 960px;
+}
+
+.nav-brand {
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+}
+
+.nav-links {
+    display: flex;
+    gap: 4px;
+    flex: 1;
+    margin-left: 16px;
+}
+
+.nav-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all var(--transition);
+}
+
+.nav-links a:hover {
+    background: var(--primary-wash);
+    color: var(--primary);
+}
+
+.nav-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-secondary);
+    font-size: 0.88rem;
+}
+
+/* ---- Header (Guest) ---- */
 #header {
     text-align: center;
-    padding: 30px 0 10px;
+    padding: 40px 0 16px;
 }
 
 #header h1 {
     font-size: 2rem;
-    color: #2563eb;
-    margin-bottom: 4px;
+    font-weight: 700;
+    color: var(--primary);
+    letter-spacing: -0.04em;
 }
 
 #header .subtitle {
-    color: #6b7280;
+    color: var(--text-secondary);
     font-size: 0.95rem;
+    margin-top: 4px;
 }
 
-/* 按钮 */
+/* ============================================
+   Buttons
+   ============================================ */
 .btn {
-    padding: 10px 24px;
+    padding: 9px 20px;
     border: none;
-    border-radius: 6px;
-    font-size: 1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: all var(--transition);
+    font-family: var(--font-sans);
+    line-height: 1.4;
 }
 
 .btn:disabled {
-    opacity: 0.5;
+    opacity: 0.45;
     cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
 }
 
 .btn-primary {
-    background: #2563eb;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
     color: white;
+    box-shadow: 0 1px 3px rgba(99,102,241,0.25);
 }
 
 .btn-primary:hover:not(:disabled) {
-    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(99,102,241,0.35);
+}
+
+.btn-primary:active:not(:disabled) {
+    transform: translateY(0);
 }
 
 .btn-secondary {
-    background: #e5e7eb;
-    color: #374151;
+    background: var(--surface);
+    color: var(--text-secondary);
+    border: 1.5px solid var(--border);
 }
 
 .btn-secondary:hover:not(:disabled) {
-    background: #d1d5db;
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-wash);
 }
 
-/* 开始界面 */
+.btn-sm {
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    border-radius: 6px;
+}
+
+/* ============================================
+   Home / Start Screen
+   ============================================ */
 .start-card {
-    background: white;
-    border-radius: 12px;
-    padding: 40px;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 48px 40px;
     text-align: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    margin-top: 30px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    margin-top: 24px;
+    position: relative;
+    overflow: hidden;
+}
+
+.start-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
 }
 
 .start-card h2 {
-    margin-bottom: 16px;
-    color: #1f2937;
+    margin-bottom: 14px;
+    font-size: 1.5rem;
 }
 
 .start-card p {
-    color: #6b7280;
-    margin-bottom: 10px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    font-size: 0.95rem;
 }
 
 .start-card .btn {
-    margin-top: 20px;
-    padding: 12px 40px;
-    font-size: 1.1rem;
+    margin-top: 0;
+    padding: 12px 36px;
+    font-size: 0.95rem;
 }
 
-/* 练习区 */
+.home-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 28px;
+    flex-wrap: wrap;
+}
+
+/* ============================================
+   Forms
+   ============================================ */
+.form-card {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    padding: 36px 32px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+    max-width: 420px;
+    margin: 24px auto;
+}
+
+.form-card h2 {
+    margin-bottom: 24px;
+    text-align: center;
+    font-size: 1.3rem;
+}
+
+.form-row {
+    margin-bottom: 16px;
+}
+
+.form-row label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.form-row input,
+.form-row select {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.92rem;
+    background: var(--bg);
+    transition: all var(--transition);
+    font-family: var(--font-sans);
+    color: var(--text);
+}
+
+.form-row input:focus,
+.form-row select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+    background: var(--surface);
+}
+
+.form-card .btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 11px;
+}
+
+.form-error {
+    background: var(--error-light);
+    color: var(--error-dark);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    margin-bottom: 12px;
+    border: 1px solid #FECACA;
+}
+
+.form-warning {
+    background: var(--warning-light);
+    color: var(--warning-dark);
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    margin-bottom: 14px;
+    border: 1px solid #FDE68A;
+}
+
+/* ============================================
+   Practice Screen
+   ============================================ */
 #practice-screen {
-    margin-top: 20px;
+    margin-top: 8px;
 }
 
 #question-info {
-    background: white;
-    border-radius: 8px;
-    padding: 20px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px 24px;
     margin-bottom: 16px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
 }
 
 .question-header {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 #progress {
     font-weight: 600;
-    color: #374151;
+    color: var(--text);
+    font-size: 0.92rem;
 }
 
 .badge {
-    padding: 2px 10px;
-    border-radius: 12px;
-    font-size: 0.8rem;
-    font-weight: 500;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
 }
 
 .badge-easy {
-    background: #d1fae5;
-    color: #065f46;
+    background: var(--primary-light);
+    color: var(--primary-dark);
 }
 
 .badge-medium {
-    background: #fef3c7;
-    color: #92400e;
+    background: var(--accent-light);
+    color: #9D174D;
 }
 
 .question-desc {
     font-size: 1.05rem;
-    color: #1f2937;
+    color: var(--text);
     line-height: 1.7;
 }
 
-/* 表结构面板 */
+/* ---- Table Schema ---- */
 #table-schema {
-    background: white;
-    border-radius: 8px;
+    background: var(--surface);
+    border-radius: var(--radius);
     margin-bottom: 16px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    box-shadow: var(--shadow-xs);
+    border: 1px solid var(--border);
 }
 
 #table-schema summary {
     padding: 12px 20px;
     cursor: pointer;
     font-weight: 500;
-    color: #4b5563;
+    color: var(--text-secondary);
     user-select: none;
+    font-size: 0.9rem;
+    transition: color var(--transition);
 }
 
 #table-schema summary:hover {
-    color: #2563eb;
+    color: var(--primary);
 }
 
 #schema-content {
@@ -169,22 +412,29 @@ main {
 
 #schema-content h4 {
     margin: 12px 0 8px;
-    color: #374151;
+    color: var(--text);
+    font-size: 0.9rem;
 }
 
 .sample-label {
     margin: 12px 0 6px;
-    font-size: 0.9rem;
-    color: #6b7280;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
 }
 
-/* 编辑器区 */
+/* ---- Editor ---- */
 #editor-container {
-    border: 2px solid #e5e7eb;
-    border-radius: 8px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
     overflow: hidden;
     margin-bottom: 16px;
-    background: white;
+    background: var(--surface);
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+#editor-container:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
 }
 
 #editor-container .cm-editor {
@@ -195,7 +445,7 @@ main {
     outline: none;
 }
 
-/* 操作区 */
+/* ---- Actions ---- */
 #actions {
     display: flex;
     align-items: center;
@@ -205,76 +455,90 @@ main {
 
 #attempts-info {
     margin-left: auto;
-    color: #6b7280;
-    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    font-weight: 500;
 }
 
-/* 反馈区 */
+/* ---- Feedback ---- */
 #feedback {
-    border-radius: 8px;
-    padding: 20px;
+    border-radius: var(--radius);
+    padding: 20px 24px;
     margin-bottom: 16px;
 }
 
 .feedback-correct {
-    background: #d1fae5;
-    border: 1px solid #6ee7b7;
+    background: var(--success-light);
+    border: 1px solid #6EE7B7;
 }
 
 .feedback-correct #feedback-header {
-    color: #065f46;
-    font-weight: 600;
-    font-size: 1.1rem;
+    color: var(--success-dark);
+    font-weight: 700;
+    font-size: 1.05rem;
     margin-bottom: 8px;
 }
 
 .feedback-wrong {
-    background: #fef2f2;
-    border: 1px solid #fca5a5;
+    background: var(--error-light);
+    border: 1px solid #FCA5A5;
 }
 
 .feedback-wrong #feedback-header {
-    color: #991b1b;
-    font-weight: 600;
-    font-size: 1.1rem;
+    color: var(--error-dark);
+    font-weight: 700;
+    font-size: 1.05rem;
     margin-bottom: 8px;
 }
 
-/* AI 分析 */
+/* ---- AI Analysis ---- */
 .ai-analysis {
-    background: #eff6ff;
-    border-radius: 6px;
-    padding: 12px 16px;
+    background: var(--primary-wash);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
     margin: 10px 0;
+    border: 1px solid var(--primary-light);
 }
 
 .ai-analysis strong {
-    color: #1e40af;
+    color: var(--primary-dark);
 }
 
 .ai-analysis p {
     margin-top: 6px;
-    color: #1f2937;
+    color: var(--text);
     white-space: pre-wrap;
+    font-size: 0.92rem;
+    line-height: 1.7;
 }
 
-/* 结果和答案区 */
+/* ---- Result / Answer ---- */
 .result-section,
 .answer-section {
     margin-top: 12px;
 }
 
 .answer-section pre {
-    background: #f3f4f6;
-    padding: 10px 14px;
-    border-radius: 6px;
-    font-family: 'Consolas', 'Monaco', monospace;
-    font-size: 0.9rem;
+    background: #1E1B4B;
+    color: #C7D2FE;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
     overflow-x: auto;
     margin: 6px 0;
+    border: 1px solid #312E81;
 }
 
-/* 表格 */
+#next-btn {
+    width: 100%;
+    padding: 12px;
+    font-size: 1rem;
+}
+
+/* ============================================
+   Tables
+   ============================================ */
 .schema-table,
 .data-table {
     width: 100%;
@@ -287,77 +551,82 @@ main {
 .schema-table td,
 .data-table th,
 .data-table td {
-    padding: 6px 10px;
-    border: 1px solid #e5e7eb;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
     text-align: left;
 }
 
 .schema-table th,
 .data-table th {
-    background: #f9fafb;
+    background: var(--primary-wash);
     font-weight: 600;
-    color: #374151;
+    color: var(--text);
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
 }
 
 .data-table td {
-    font-family: 'Consolas', 'Monaco', monospace;
+    font-family: var(--font-mono);
     font-size: 0.8rem;
+    color: var(--text);
+}
+
+.data-table tr:hover td {
+    background: var(--bg);
 }
 
 .truncated {
-    color: #9ca3af;
+    color: var(--text-muted);
     font-size: 0.8rem;
     margin-top: 4px;
 }
 
-/* 下一题按钮 */
-#next-btn {
-    width: 100%;
-    padding: 12px;
-    font-size: 1.05rem;
-}
-
-/* 总结页 */
+/* ============================================
+   Summary Screen
+   ============================================ */
 #summary-screen {
-    margin-top: 20px;
+    margin-top: 8px;
 }
 
 #summary-screen h2 {
     text-align: center;
-    margin-bottom: 20px;
-    color: #1f2937;
+    margin-bottom: 24px;
+    font-size: 1.4rem;
 }
 
 .score-display {
     text-align: center;
-    margin-bottom: 24px;
+    margin-bottom: 28px;
 }
 
 .score-num {
-    font-size: 3rem;
+    font-size: 3.2rem;
     font-weight: 700;
-    color: #2563eb;
+    color: var(--primary);
+    letter-spacing: -0.04em;
 }
 
 .score-total {
     font-size: 1.8rem;
-    color: #9ca3af;
+    color: var(--text-muted);
 }
 
 .result-details {
-    background: white;
-    border-radius: 8px;
-    padding: 16px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
     margin-bottom: 20px;
 }
 
 .result-item {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 10px 0;
-    border-bottom: 1px solid #f3f4f6;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-light);
 }
 
 .result-item:last-child {
@@ -365,57 +634,228 @@ main {
 }
 
 .icon-correct {
-    color: #059669;
+    color: var(--success);
     font-weight: 700;
     font-size: 1.2rem;
 }
 
 .icon-wrong {
-    color: #dc2626;
+    color: var(--error);
     font-weight: 700;
     font-size: 1.2rem;
 }
 
 .result-title {
     flex: 1;
-    color: #374151;
+    color: var(--text);
+    font-weight: 500;
 }
 
 .attempts-label {
-    color: #9ca3af;
-    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-size: 0.82rem;
 }
 
 .suggestion-box {
-    background: #eff6ff;
-    border-radius: 8px;
-    padding: 20px;
+    background: var(--primary-wash);
+    border-radius: var(--radius);
+    padding: 20px 24px;
     margin-bottom: 20px;
+    border: 1px solid var(--primary-light);
 }
 
 .suggestion-box strong {
-    color: #1e40af;
+    color: var(--primary-dark);
 }
 
 .suggestion-box p {
     margin-top: 8px;
-    color: #1f2937;
+    color: var(--text);
     white-space: pre-wrap;
+    line-height: 1.7;
 }
 
 #restart-btn {
     display: block;
     margin: 0 auto;
     padding: 12px 40px;
-    font-size: 1.05rem;
+    font-size: 1rem;
 }
 
-/* Loading */
+/* ============================================
+   Me / Personal Center
+   ============================================ */
+#me-screen h2 {
+    font-size: 1.3rem;
+    margin-bottom: 4px;
+}
+
+.me-tabs {
+    display: flex;
+    gap: 4px;
+    margin: 16px 0;
+    border-bottom: 2px solid var(--border);
+}
+
+.tab-btn {
+    background: none;
+    border: none;
+    padding: 10px 18px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: all var(--transition);
+    font-family: var(--font-sans);
+}
+
+.tab-btn:hover {
+    color: var(--primary);
+}
+
+.tab-btn.active {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+    font-weight: 600;
+}
+
+.me-tab-pane {
+    margin-top: 16px;
+}
+
+.attempts-list,
+.wrong-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.attempt-item,
+.wrong-item {
+    background: var(--surface);
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    border-left: 4px solid var(--border);
+    box-shadow: var(--shadow-xs);
+    border-top: 1px solid var(--border-light);
+    border-right: 1px solid var(--border-light);
+    border-bottom: 1px solid var(--border-light);
+    transition: box-shadow var(--transition);
+}
+
+.attempt-item:hover,
+.wrong-item:hover {
+    box-shadow: var(--shadow);
+}
+
+.attempt-item.correct,
+.wrong-item.correct {
+    border-left-color: var(--success);
+}
+
+.attempt-item.wrong,
+.wrong-item {
+    border-left-color: var(--error);
+}
+
+.sql-block {
+    background: #1E1B4B;
+    color: #C7D2FE;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    margin: 6px 0;
+    white-space: pre-wrap;
+    border: 1px solid #312E81;
+}
+
+.muted {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+/* ============================================
+   Admin
+   ============================================ */
+.admin-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 14px 0;
+}
+
+.admin-toolbar input[type="text"],
+.admin-toolbar select {
+    padding: 8px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 0.88rem;
+    background: var(--surface);
+    font-family: var(--font-sans);
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.admin-toolbar input[type="text"]:focus,
+.admin-toolbar select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.admin-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.admin-header h2 {
+    margin: 0;
+    font-size: 1.2rem;
+}
+
+.student-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+    background: var(--surface);
+    padding: 18px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-xs);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+}
+
+/* ============================================
+   Loading & Utility
+   ============================================ */
 .loading-text {
-    color: #6b7280;
+    color: var(--text-secondary);
     font-style: italic;
+    font-size: 0.9rem;
 }
 
 .error-text {
-    color: #dc2626;
+    color: var(--error);
+    font-weight: 500;
+}
+
+/* ============================================
+   Responsive
+   ============================================ */
+@media (max-width: 640px) {
+    main { padding: 16px 16px 40px; }
+    .start-card { padding: 32px 24px; }
+    .form-card { padding: 28px 20px; margin: 16px auto; }
+    .home-actions { flex-direction: column; align-items: stretch; }
+    .home-actions .btn { width: 100%; }
+    #topnav { padding: 0 12px; gap: 8px; }
+    .nav-links { gap: 2px; }
+    .nav-links a { padding: 6px 8px; font-size: 0.82rem; }
+    .admin-toolbar { gap: 6px; }
+    .demo-grid { grid-template-columns: 1fr; }
 }

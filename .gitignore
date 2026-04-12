@@ -16,3 +16,11 @@ backend/.env
 # 测试截图
 e2e-*.png
 test-*.png
+screenshots/
+railway-service-status.png
+
+# 误放的字体文件(正确位置在 frontend/fonts/)
+backend/*.ttf
+
+# Claude Code 本地配置
+.claude/

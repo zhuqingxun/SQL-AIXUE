@@ -1,12 +1,36 @@
 """pytest 公共 fixtures，供所有测试模块使用。"""
 
 import json
+import os
 import uuid
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
+
+
+@pytest_asyncio.fixture(scope="session", autouse=True)
+async def _init_db_pool():
+    """集成测试需要 pool 在 session 开始时初始化(test_migration 等直接用 get_pool)。
+
+    只在 SQL_AIXUE_TEST_DB=1 时生效。
+    """
+    if os.getenv("SQL_AIXUE_TEST_DB") != "1":
+        yield
+        return
+    from app.services.database import create_pool, close_pool
+    from app.services.question_bank import load_questions
+    from app.services.ai_analyzer import init_client
+    from app.services.admin_seed import seed_admin
+
+    load_questions()
+    init_client()
+    await create_pool()
+    await seed_admin()
+    yield
+    await close_pool()
 
 
 @pytest.fixture

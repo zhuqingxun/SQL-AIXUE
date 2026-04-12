@@ -1,323 +1,213 @@
-import { initEditor, getSQL, clearEditor } from './editor.js';
-import { startPractice, submitAnswer, skipQuestion, getSummary, getTableSchema } from './api.js';
+import { getUser, isLoggedIn, isAdmin, isStudent, mustChangePassword, clearAuth } from './auth.js';
+import { apiLogout, apiMe } from './api.js';
+import { initPracticeView, startPracticeFlow } from './views/practice.js';
+import { initLoginView } from './views/login.js';
+import { initRegisterView } from './views/register.js';
+import { initChangePasswordView } from './views/change-password.js';
+import { initMeView } from './views/me.js';
+import { initAdminView } from './views/admin.js';
 
-// 状态管理
-let currentSessionId = null;
-let questions = [];
-let currentIndex = 0;
-let attemptsUsed = {};
-let questionDone = {};
+const VIEWS = [
+    'home', 'login', 'register', 'change-password', 'me',
+    'admin-classes', 'admin-class-students', 'admin-student-detail',
+    'practice', 'summary',
+];
 
-// DOM 元素
-const startScreen = document.getElementById('start-screen');
-const practiceScreen = document.getElementById('practice-screen');
-const summaryScreen = document.getElementById('summary-screen');
-const startBtn = document.getElementById('start-btn');
-const submitBtn = document.getElementById('submit-btn');
-const skipBtn = document.getElementById('skip-btn');
-const nextBtn = document.getElementById('next-btn');
-const restartBtn = document.getElementById('restart-btn');
-const progress = document.getElementById('progress');
-const difficultyBadge = document.getElementById('difficulty-badge');
-const questionDesc = document.getElementById('question-desc');
-const attemptsInfo = document.getElementById('attempts-info');
-const feedback = document.getElementById('feedback');
-const feedbackHeader = document.getElementById('feedback-header');
-const feedbackBody = document.getElementById('feedback-body');
-const schemaContent = document.getElementById('schema-content');
-const tableSchema = document.getElementById('table-schema');
+const sections = {};
+for (const v of VIEWS) {
+    const el = document.querySelector(`[data-view="${v}"]`);
+    if (el) sections[v] = el;
+}
 
-// 初始化编辑器
-const editorContainer = document.getElementById('editor-container');
-initEditor(editorContainer);
+const topnav = document.getElementById('topnav');
+const navLinks = document.getElementById('nav-links');
+const navUserLabel = document.getElementById('nav-user-label');
+const navLogoutBtn = document.getElementById('nav-logout-btn');
+const header = document.getElementById('header');
 
-// 事件绑定
-startBtn.addEventListener('click', handleStart);
-submitBtn.addEventListener('click', handleSubmit);
-skipBtn.addEventListener('click', handleSkip);
-nextBtn.addEventListener('click', handleNext);
-restartBtn.addEventListener('click', handleStart);
-tableSchema.addEventListener('toggle', handleSchemaToggle);
+export function showView(view, params = {}) {
+    for (const v of VIEWS) {
+        if (sections[v]) sections[v].style.display = 'none';
+    }
+    if (sections[view]) sections[view].style.display = 'block';
+    updateNav();
+    window.dispatchEvent(new CustomEvent('view:show', { detail: { view, params } }));
+}
 
-async function handleStart() {
-    try {
-        setLoading(startBtn, true);
-        const data = await startPractice();
-        currentSessionId = data.session_id;
-        questions = data.questions;
-        currentIndex = 0;
-        attemptsUsed = {};
-        questionDone = {};
-
-        startScreen.style.display = 'none';
-        summaryScreen.style.display = 'none';
-        practiceScreen.style.display = 'block';
-
-        showQuestion();
-    } catch (err) {
-        alert('启动练习失败，请检查后端服务是否运行。');
-    } finally {
-        setLoading(startBtn, false);
+export function navigate(hash) {
+    if (!hash.startsWith('#')) hash = '#' + hash;
+    if (window.location.hash === hash) {
+        handleRoute();
+    } else {
+        window.location.hash = hash;
     }
 }
 
-function showQuestion() {
-    const q = questions[currentIndex];
-    progress.textContent = `第 ${currentIndex + 1}/${questions.length} 题`;
-
-    difficultyBadge.textContent = q.difficulty === 'easy' ? '简单' : '中等';
-    difficultyBadge.className = `badge badge-${q.difficulty}`;
-
-    questionDesc.textContent = q.description;
-
-    const used = attemptsUsed[q.id] || 0;
-    attemptsInfo.textContent = `剩余 ${q.max_attempts - used} 次机会`;
-
-    clearEditor();
-    feedback.style.display = 'none';
-    nextBtn.style.display = 'none';
-    submitBtn.disabled = false;
-    skipBtn.disabled = false;
-
-    // 重置表结构面板
-    tableSchema.removeAttribute('open');
-    schemaContent.innerHTML = '';
-
-    // 如果该题已完成，直接显示下一题按钮
-    if (questionDone[q.id]) {
-        submitBtn.disabled = true;
-        skipBtn.disabled = true;
-        nextBtn.style.display = 'block';
-    }
-}
-
-async function handleSchemaToggle() {
-    if (!tableSchema.open || schemaContent.innerHTML) return;
-
-    const q = questions[currentIndex];
-    schemaContent.innerHTML = '<p class="loading-text">加载表结构中...</p>';
-
-    try {
-        let html = '';
-        for (const tableName of q.tables) {
-            const schema = await getTableSchema(tableName);
-            html += renderTableSchema(schema);
+function parseHash() {
+    const raw = window.location.hash.replace(/^#/, '');
+    if (!raw) return { path: '', params: {} };
+    const [path, qs] = raw.split('?');
+    const params = {};
+    if (qs) {
+        for (const pair of qs.split('&')) {
+            const [k, v] = pair.split('=');
+            if (k) params[decodeURIComponent(k)] = decodeURIComponent(v || '');
         }
-        schemaContent.innerHTML = html;
-    } catch (err) {
-        schemaContent.innerHTML = '<p class="error-text">加载表结构失败</p>';
     }
+    return { path, params };
 }
 
-function renderTableSchema(schema) {
-    let html = `<h4>${schema.table_name} 表</h4>`;
+function handleRoute() {
+    const { path, params } = parseHash();
+    const user = getUser();
+    const loggedIn = isLoggedIn();
 
-    // 列信息
-    html += '<table class="schema-table"><thead><tr><th>列名</th><th>类型</th><th>可空</th><th>键</th><th>注释</th></tr></thead><tbody>';
-    for (const col of schema.columns) {
-        html += `<tr><td>${col.name}</td><td>${col.type}</td><td>${col.nullable ? 'YES' : 'NO'}</td><td>${col.key}</td><td>${col.comment}</td></tr>`;
-    }
-    html += '</tbody></table>';
-
-    // 示例数据
-    if (schema.sample_data.length > 0) {
-        const keys = Object.keys(schema.sample_data[0]);
-        html += '<p class="sample-label">示例数据 (前 5 行):</p>';
-        html += '<table class="data-table"><thead><tr>';
-        for (const k of keys) {
-            html += `<th>${k}</th>`;
-        }
-        html += '</tr></thead><tbody>';
-        for (const row of schema.sample_data) {
-            html += '<tr>';
-            for (const k of keys) {
-                html += `<td>${row[k] !== null ? row[k] : 'NULL'}</td>`;
-            }
-            html += '</tr>';
-        }
-        html += '</tbody></table>';
-    }
-
-    return html;
-}
-
-async function handleSubmit() {
-    const sqlText = getSQL().trim();
-    if (!sqlText) {
-        showFeedback(false, 'SQL 语句不能为空', '');
+    if (loggedIn && mustChangePassword() && path !== 'change-password') {
+        navigate('#change-password');
         return;
     }
 
-    const q = questions[currentIndex];
-    setLoading(submitBtn, true);
-    submitBtn.disabled = true;
-    skipBtn.disabled = true;
+    if (!path || path === 'home') {
+        showView('home');
+        return;
+    }
 
+    if (path === 'login') {
+        if (loggedIn) { navigate(defaultHomeFor(user)); return; }
+        showView('login');
+        return;
+    }
+
+    if (path === 'register') {
+        if (loggedIn) { navigate(defaultHomeFor(user)); return; }
+        showView('register');
+        return;
+    }
+
+    if (path === 'change-password') {
+        if (!loggedIn) { navigate('#login'); return; }
+        showView('change-password');
+        return;
+    }
+
+    if (path === 'practice') {
+        showView('practice', params);
+        startPracticeFlow();
+        return;
+    }
+
+    if (path === 'summary') {
+        showView('summary', params);
+        return;
+    }
+
+    if (path === 'me') {
+        if (!loggedIn || !isStudent()) { navigate('#login'); return; }
+        showView('me', params);
+        return;
+    }
+
+    if (path.startsWith('admin')) {
+        if (!loggedIn || !isAdmin()) { navigate('#login'); return; }
+        if (path === 'admin/classes') { showView('admin-classes'); return; }
+        if (path === 'admin/class-students') { showView('admin-class-students', params); return; }
+        if (path === 'admin/student-detail') { showView('admin-student-detail', params); return; }
+        navigate('#admin/classes');
+        return;
+    }
+
+    showView('home');
+}
+
+function defaultHomeFor(user) {
+    if (!user) return '#home';
+    if (user.role === 'admin') return '#admin/classes';
+    return '#me';
+}
+
+function updateNav() {
+    const user = getUser();
+    if (!user) {
+        topnav.style.display = 'none';
+        if (header) header.style.display = '';
+        return;
+    }
+    topnav.style.display = 'flex';
+    if (header) header.style.display = 'none';
+    navUserLabel.textContent = user.role === 'admin'
+        ? `${user.username || '管理员'}(管理员)`
+        : `${user.sname || ''}(${user.sno || ''})`;
+
+    const links = [];
+    if (user.role === 'student') {
+        links.push({ href: '#home', text: '开始练习' });
+        links.push({ href: '#me', text: '个人中心' });
+    } else if (user.role === 'admin') {
+        links.push({ href: '#admin/classes', text: '班级管理' });
+    }
+    navLinks.innerHTML = links.map(l => `<a href="${l.href}">${l.text}</a>`).join('');
+}
+
+async function handleLogout() {
+    try { await apiLogout(); } catch (e) { /* 忽略 */ }
+    clearAuth();
+    navigate('#home');
+}
+
+async function refreshMeOnBoot() {
+    if (!isLoggedIn()) return;
     try {
-        const data = await submitAnswer(currentSessionId, q.id, sqlText);
-        attemptsUsed[q.id] = data.attempts_used;
-        attemptsInfo.textContent = `剩余 ${data.attempts_remaining} 次机会`;
-
-        if (data.correct) {
-            questionDone[q.id] = true;
-            let body = '';
-            if (data.student_result) {
-                body += renderResultTable(data.student_result);
-            }
-            showFeedback(true, '回答正确!', body);
-            submitBtn.disabled = true;
-            skipBtn.disabled = true;
-            nextBtn.style.display = 'block';
-        } else {
-            let body = '';
-            if (data.ai_analysis) {
-                body += `<div class="ai-analysis"><strong>AI 分析:</strong><p>${escapeHtml(data.ai_analysis)}</p></div>`;
-            }
-            if (data.student_result) {
-                body += '<div class="result-section"><strong>你的查询结果:</strong>' + renderResultTable(data.student_result) + '</div>';
-            }
-            if (data.correct_sql) {
-                body += `<div class="answer-section"><strong>正确答案:</strong><pre>${escapeHtml(data.correct_sql)}</pre>`;
-                if (data.correct_result) {
-                    body += renderResultTable(data.correct_result);
-                }
-                body += '</div>';
-            }
-            showFeedback(false, data.message || '答案不正确', body);
-
-            if (data.attempts_remaining <= 0) {
-                questionDone[q.id] = true;
-                submitBtn.disabled = true;
-                skipBtn.disabled = true;
-                nextBtn.style.display = 'block';
-            } else {
-                submitBtn.disabled = false;
-                skipBtn.disabled = false;
-            }
-        }
-    } catch (err) {
-        showFeedback(false, '提交失败，请重试', '');
-        submitBtn.disabled = false;
-        skipBtn.disabled = false;
-    } finally {
-        setLoading(submitBtn, false);
+        const me = await apiMe();
+        const stored = getUser() || {};
+        const merged = Object.assign({}, stored, {
+            id: me.id, role: me.role, sno: me.sno, username: me.username,
+            sname: me.sname, class_id: me.class_id, class_name: me.class_name,
+            must_change_password: me.must_change_password,
+        });
+        localStorage.setItem('sql_aixue_user', JSON.stringify(merged));
+    } catch (e) {
+        if (e.status === 401) clearAuth();
     }
 }
 
-async function handleSkip() {
-    const q = questions[currentIndex];
-    setLoading(skipBtn, true);
-    submitBtn.disabled = true;
-    skipBtn.disabled = true;
+function bootHomeButtons() {
+    const startBtn = document.getElementById('start-btn');
+    const loginBtn = document.getElementById('home-login-btn');
+    const registerBtn = document.getElementById('home-register-btn');
+    if (startBtn) startBtn.addEventListener('click', () => navigate('#practice'));
+    if (loginBtn) loginBtn.addEventListener('click', () => navigate('#login'));
+    if (registerBtn) registerBtn.addEventListener('click', () => navigate('#register'));
 
-    try {
-        const data = await skipQuestion(currentSessionId, q.id);
-        questionDone[q.id] = true;
-
-        let body = `<div class="answer-section"><strong>正确答案:</strong><pre>${escapeHtml(data.correct_sql)}</pre>`;
-        if (data.correct_result) {
-            body += renderResultTable(data.correct_result);
-        }
-        body += '</div>';
-
-        showFeedback(false, '已跳过此题', body);
-        nextBtn.style.display = 'block';
-    } catch (err) {
-        showFeedback(false, '跳过失败，请重试', '');
-        submitBtn.disabled = false;
-        skipBtn.disabled = false;
-    } finally {
-        setLoading(skipBtn, false);
-    }
+    window.addEventListener('view:show', (e) => {
+        if (e.detail && e.detail.view === 'home') updateHomeButtons();
+    });
 }
 
-async function handleNext() {
-    currentIndex++;
-    if (currentIndex < questions.length) {
-        showQuestion();
-    } else {
-        await showSummary();
-    }
+function updateHomeButtons() {
+    const startBtn = document.getElementById('start-btn');
+    const loginBtn = document.getElementById('home-login-btn');
+    const registerBtn = document.getElementById('home-register-btn');
+    const loggedIn = isLoggedIn();
+    if (startBtn) startBtn.textContent = loggedIn ? '开始练习' : '游客练习';
+    if (loginBtn) loginBtn.style.display = loggedIn ? 'none' : '';
+    if (registerBtn) registerBtn.style.display = loggedIn ? 'none' : '';
 }
 
-async function showSummary() {
-    practiceScreen.style.display = 'none';
+async function main() {
+    bootHomeButtons();
+    if (navLogoutBtn) navLogoutBtn.addEventListener('click', handleLogout);
 
-    try {
-        const data = await getSummary(currentSessionId);
-        const scoreEl = document.getElementById('score');
-        scoreEl.innerHTML = `<div class="score-display"><span class="score-num">${data.score}</span> / <span class="score-total">${data.total}</span></div>`;
+    initPracticeView({ navigate });
+    initLoginView({ navigate });
+    initRegisterView({ navigate });
+    initChangePasswordView({ navigate });
+    initMeView({ navigate });
+    initAdminView({ navigate });
 
-        const resultList = document.getElementById('result-list');
-        let listHtml = '<div class="result-details">';
-        for (const d of data.details) {
-            const icon = d.correct ? '<span class="icon-correct">&#10003;</span>' : '<span class="icon-wrong">&#10007;</span>';
-            const diffLabel = d.difficulty === 'easy' ? '简单' : '中等';
-            listHtml += `<div class="result-item ${d.correct ? 'correct' : 'wrong'}">
-                ${icon}
-                <span class="result-title">${escapeHtml(d.title)}</span>
-                <span class="badge badge-${d.difficulty}">${diffLabel}</span>
-                <span class="attempts-label">尝试 ${d.attempts_used} 次</span>
-            </div>`;
-        }
-        listHtml += '</div>';
-        resultList.innerHTML = listHtml;
+    await refreshMeOnBoot();
 
-        const aiSuggestion = document.getElementById('ai-suggestion');
-        aiSuggestion.innerHTML = `<div class="suggestion-box"><strong>AI 学习建议:</strong><p>${escapeHtml(data.ai_suggestion)}</p></div>`;
-
-        summaryScreen.style.display = 'block';
-    } catch (err) {
-        alert('获取总结失败');
-        summaryScreen.style.display = 'block';
-    }
+    window.addEventListener('hashchange', handleRoute);
+    handleRoute();
 }
 
-function renderResultTable(resultSet) {
-    if (!resultSet || !resultSet.columns || resultSet.columns.length === 0) {
-        return '<p>无结果</p>';
-    }
-    const maxRows = 20;
-    let html = '<table class="data-table"><thead><tr>';
-    for (const col of resultSet.columns) {
-        html += `<th>${escapeHtml(col)}</th>`;
-    }
-    html += '</tr></thead><tbody>';
-    const rows = resultSet.rows.slice(0, maxRows);
-    for (const row of rows) {
-        html += '<tr>';
-        for (const val of row) {
-            html += `<td>${val !== null ? escapeHtml(String(val)) : 'NULL'}</td>`;
-        }
-        html += '</tr>';
-    }
-    html += '</tbody></table>';
-    if (resultSet.rows.length > maxRows) {
-        html += `<p class="truncated">... 共 ${resultSet.rows.length} 行，仅显示前 ${maxRows} 行</p>`;
-    }
-    return html;
-}
-
-function showFeedback(isCorrect, headerText, bodyHtml) {
-    feedback.style.display = 'block';
-    feedback.className = isCorrect ? 'feedback-correct' : 'feedback-wrong';
-    feedbackHeader.textContent = headerText;
-    feedbackBody.innerHTML = bodyHtml;
-}
-
-function setLoading(btn, loading) {
-    if (loading) {
-        btn.dataset.originalText = btn.textContent;
-        btn.textContent = '处理中...';
-        btn.disabled = true;
-    } else {
-        btn.textContent = btn.dataset.originalText || btn.textContent;
-        // disabled 状态由调用者控制
-    }
-}
-
-function escapeHtml(text) {
-    const div = document.createElement('div');
-    div.textContent = text;
-    return div.innerHTML;
-}
+main();

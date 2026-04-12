@@ -199,6 +199,15 @@ h3 { font-weight: 600; letter-spacing: -0.02em; color: var(--text); }
     font-size: 0.82rem;
     border-radius: 6px;
 }
+.btn-link {
+    background: none;
+    border: none;
+    color: var(--primary);
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 6px 8px;
+}
+.btn-link:hover { color: var(--primary-dark, #4338ca); }
 
 /* ============================================
    Home / Start Screen

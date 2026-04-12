@@ -135,6 +135,16 @@ function initClassStudentsScreen() {
         }
     });
 
+    document.getElementById('admin-csv-template-btn').addEventListener('click', () => {
+        const tpl = 'sno,sname\n20230001,张三\n20230002,李四\n';
+        const blob = new Blob(['\uFEFF' + tpl], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'student_import_template.csv';
+        a.click();
+        URL.revokeObjectURL(a.href);
+    });
+
     csvInput.addEventListener('change', async (e) => {
         if (!currentClassId) return;
         const file = e.target.files && e.target.files[0];

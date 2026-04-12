@@ -192,7 +192,8 @@ function updateHomeButtons() {
     const loggedIn = isLoggedIn();
     if (startBtn) startBtn.textContent = loggedIn ? '开始练习' : '游客练习';
     if (loginBtn) loginBtn.style.display = loggedIn ? 'none' : '';
-    if (registerBtn) registerBtn.style.display = loggedIn ? 'none' : '';
+    // 注册暂时关闭(学生由老师 CSV 导入),始终隐藏
+    if (registerBtn) registerBtn.style.display = 'none';
 }
 
 async function main() {

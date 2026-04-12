@@ -14,16 +14,21 @@ async function request(path, options = {}) {
         headers,
         body: options.body,
     });
-    if (resp.status === 401) {
-        clearAuth();
-        const err = new Error('未登录或登录已过期');
-        err.status = 401;
-        throw err;
-    }
     let data = null;
     const text = await resp.text();
     if (text) {
         try { data = JSON.parse(text); } catch (e) { data = text; }
+    }
+    if (resp.status === 401) {
+        // 登录端点的 401 保留 API 原始错误消息(如"学号或密码错误")
+        const apiMsg = data && data.detail;
+        if (!path.startsWith('/auth/login')) {
+            clearAuth();
+        }
+        const err = new Error(apiMsg || '未登录或登录已过期');
+        err.status = 401;
+        err.data = data;
+        throw err;
     }
     if (!resp.ok) {
         const msg = (data && data.detail) || `请求失败 (${resp.status})`;

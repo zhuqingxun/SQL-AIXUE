@@ -22,6 +22,7 @@ for (const v of VIEWS) {
 const topnav = document.getElementById('topnav');
 const navLinks = document.getElementById('nav-links');
 const navUserLabel = document.getElementById('nav-user-label');
+const navChangePwdBtn = document.getElementById('nav-changepwd-btn');
 const navLogoutBtn = document.getElementById('nav-logout-btn');
 const header = document.getElementById('header');
 
@@ -146,6 +147,7 @@ function updateNav() {
         links.push({ href: '#admin/classes', text: '班级管理' });
     }
     navLinks.innerHTML = links.map(l => `<a href="${l.href}">${l.text}</a>`).join('');
+    navChangePwdBtn.style.display = user.role === 'admin' ? '' : 'none';
 }
 
 async function handleLogout() {
@@ -195,6 +197,7 @@ function updateHomeButtons() {
 
 async function main() {
     bootHomeButtons();
+    if (navChangePwdBtn) navChangePwdBtn.addEventListener('click', () => navigate('#change-password'));
     if (navLogoutBtn) navLogoutBtn.addEventListener('click', handleLogout);
 
     initPracticeView({ navigate });
